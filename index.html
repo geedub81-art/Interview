@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>My Life Story</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#b4532a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="My Life Story">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Ctext y=%27.9em%27 font-size=%2790%27%3E%F0%9F%93%96%3C/text%3E%3C/svg%3E">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#fbf6ee;--card:#fff;--ink:#2b2118;--mute:#6f6254;--acc:#b4532a;--acc2:#8a3d1c;--onacc:#fff;--line:#e6d9c6;--chip:#f1e5d2;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1d1712;--card:#2a221b;--ink:#f3e9db;--mute:#b9a994;--acc:#e08a5b;--acc2:#f0a47b;--onacc:#1d1712;--line:#43372c;--chip:#3a2f25;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#1d1712;--card:#2a221b;--ink:#f3e9db;--mute:#b9a994;--acc:#e08a5b;--acc2:#f0a47b;--onacc:#1d1712;--line:#43372c;--chip:#3a2f25;color-scheme:dark}
+*{box-sizing:inherit}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:20px/1.5 Georgia,"Times New Roman",serif;-webkit-text-size-adjust:100%}
+main{max-width:640px;margin:0 auto;padding:14px 16px 40px}
+h1{font-size:28px;margin:6px 0 2px}.sub{color:var(--mute);font-size:17px;margin:0 0 12px}
+nav{display:flex;gap:6px;margin:8px 0 14px}
+nav button{flex:1;font:inherit;font-size:18px;padding:10px 4px;border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:14px}
+nav button[aria-selected=true]{background:var(--acc);color:var(--onacc);border-color:var(--acc)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:14px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:8px;margin-bottom:8px}
+.chip{flex:none;font:inherit;font-size:16px;padding:8px 14px;border-radius:999px;border:1px solid var(--line);background:var(--chip);color:var(--ink)}
+.chip.on{background:var(--acc);color:var(--onacc);border-color:var(--acc)}
+.react{color:var(--mute);font-style:italic;margin:0 0 8px}
+.q{font-size:26px;line-height:1.3;margin:0}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+.btn{font:inherit;font-size:18px;padding:12px 18px;border-radius:14px;border:2px solid var(--acc);background:transparent;color:var(--acc2);flex:1 1 auto}
+.btn.pri{background:var(--acc);color:var(--onacc)}
+.btn:disabled{opacity:.5}
+.mic{display:block;margin:6px auto 4px;width:150px;height:150px;border-radius:50%;border:0;background:var(--acc);color:var(--onacc);font:inherit;font-size:19px;font-weight:bold;box-shadow:0 6px 18px rgba(0,0,0,.22)}
+.mic.live{animation:pulse 1.4s infinite;background:#b3261e;color:#fff}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(179,38,30,.5)}100%{box-shadow:0 0 0 28px rgba(179,38,30,0)}}
+.status{text-align:center;color:var(--mute);min-height:1.6em;margin:4px 0 10px}
+textarea,input[type=text],select{width:100%;font:inherit;font-size:19px;padding:12px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink)}
+textarea{min-height:130px}
+.entry .meta{color:var(--mute);font-size:15px}.entry .a{white-space:pre-wrap;margin:6px 0}
+.small{font-size:15px;padding:6px 12px;flex:none}
+.out{white-space:pre-wrap}
+.hide{display:none}
+</style>
+</head>
+<body>
+<main>
+<h1>My Life Story</h1>
+<p class="sub" id="sub">Tell your stories out loud. We’ll write them down.</p>
+
+<section id="welcome" class="card hide">
+<p>Hello! I’m going to ask you a question, and you can simply talk to me and tell me your story. There are no wrong answers, and you can skip anything you like.</p>
+<label for="nm">What shall I call you?</label>
+<input type="text" id="nm" autocomplete="given-name" placeholder="Your first name">
+<div class="row"><button class="btn pri" id="begin">Let’s begin</button></div>
+</section>
+
+<div id="app" class="hide">
+<nav role="tablist">
+<button role="tab" id="t-talk" aria-selected="true">Talk</button>
+<button role="tab" id="t-stories" aria-selected="false">My stories</button>
+<button role="tab" id="t-look" aria-selected="false">Look back</button>
+</nav>
+
+<section id="v-talk">
+<div class="chips" id="chips"></div>
+<div class="card">
+<p class="react" id="react"></p>
+<p class="q" id="q">…</p>
+<div class="row"><button class="btn" id="again">🔊 Hear again</button><button class="btn" id="skip">Another question</button></div>
+</div>
+<button class="mic" id="mic">Tap to talk</button>
+<div class="status" id="status"></div>
+<details class="status" style="margin-top:-4px"><summary>Change the speaking voice</summary><select id="voice" aria-label="Voice"></select></details>
+<textarea id="ta" placeholder="Your words will appear here. You can also type, or fix anything that looks wrong."></textarea>
+<div class="row"><button class="btn pri" id="save">Save &amp; next question</button></div>
+</section>
+
+<section id="v-stories" class="hide"><div class="row" style="margin-bottom:14px"><button class="btn pri" id="shareall">Send all my stories to family</button></div><div id="stories"></div></section>
+
+<section id="v-look" class="hide">
+<div class="card">
+<label for="scope">Look at</label>
+<select id="scope"></select>
+<div class="row">
+<button class="btn look" data-p="Write a warm, readable summary of these stories, in the first person as if I am telling them, in about 250 words.">Summary</button>
+<button class="btn look" data-p="Pick out the funniest or most charming stories and retell each in two or three sentences.">Funny stories</button>
+<button class="btn look" data-p="Make a timeline of the milestones and key events, with approximate years or ages where mentioned.">Timeline</button>
+<button class="btn look" data-p="List the people mentioned, who they were to me, and one memorable detail about each.">People</button>
+</div>
+<p style="margin-top:16px">Or ask a question about the stories:</p>
+<input type="text" id="ask" placeholder="e.g. What was my first job like?">
+<div class="row"><button class="btn pri" id="askgo">Ask</button></div>
+</div>
+<div class="card hide" id="outcard"><div class="out" id="out"></div>
+<div class="row"><button class="btn" id="share">Share / copy</button></div></div>
+</section>
+</div>
+</main>
+
+<script>
+const PHASES=[
+{id:"early",label:"Earliest memories",qs:["Where and when were you born, and what is the very first thing you remember?","What was the home you grew up in like? Take me through the front door.","Who were the grown-ups who looked after you as a little girl, and what were they like?","What games did you play as a child, and who did you play them with?"]},
+{id:"school",label:"School days",qs:["What do you remember about your first day of school?","Tell me about a teacher you’ll never forget.","Who was your best friend at school, and what did you get up to together?","What were you like as a student? Were you ever in trouble?"]},
+{id:"teens",label:"Teenage years",qs:["What was it like being a teenager in your day? What did you wear and listen to?","Tell me about your first crush or first date.","What was the most daring or cheeky thing you did as a teenager?","What did you dream of becoming when you were sixteen?"]},
+{id:"work",label:"Work & career",qs:["What was your very first job, and how did you get it?","Tell me about a boss or workmate who made an impression on you.","What work were you most proud of?","What was the funniest thing that ever happened to you at work?"]},
+{id:"love",label:"Love & marriage",qs:["How did you meet the love of your life? What was your first impression?","Tell me about your wedding day, from the morning to the evening.","What’s the secret to a long relationship, from what you’ve learned?","What was your very first home together like?"]},
+{id:"family",label:"Raising a family",qs:["What was it like when you found out you were going to be a mum?","Tell me about the day each of your children was born.","What’s a family tradition you started, and how did it begin?","What’s a funny thing one of the children did when they were little?"]},
+{id:"adventure",label:"Travels & adventures",qs:["What’s the most memorable trip you’ve ever taken?","Tell me about a time you were somewhere completely new to you.","Have you ever had a close call or a big adventure?","Where in the world would you still love to go?"]},
+{id:"hard",label:"Hard times & lessons",qs:["Tell me about a difficult time in your life and what got you through it.","Who was a person who helped you when you needed it most?","What’s a mistake you’re glad you made?","What’s the best advice anyone ever gave you?"]},
+{id:"later",label:"Grandchildren & today",qs:["What do you love most about being a grandmother?","What does an ideal day look like for you now?","What has surprised you most about getting older?","What are you proudest of in your life?"]},
+{id:"wisdom",label:"Wisdom & wishes",qs:["What would you like your grandchildren to know about you?","What do you think really matters in life?","What song, smell or food takes you straight back to your childhood?","If you could relive one day of your life, which would it be?"]}
+];
+const $=id=>document.getElementById(id);
+const KEY="lifestory:v1";
+let S={name:"",entries:[],asked:[]};
+try{const r=localStorage.getItem(KEY);if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
+const persist=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+let cur={phase:"early",q:""},sample=null,listening=false,rec=null,base="",busy=false,voiceOn=true;
+const pl=id=>(PHASES.find(p=>p.id===id)||PHASES[0]).label;
+
+// Claude (optional): used for warm follow-up questions and summaries
+let dict=null;
+async function ai(prompt){const r=await fetch("/api/chat",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({prompt})});if(!r.ok)throw new Error("ai");return(await r.json()).text}
+fetch("/api/chat").then(r=>r.json()).then(j=>{if(j&&j.ok)sample=Object.assign(async(p,o)=>{const t=await ai(p);if(o&&o.onText)o.onText({text:t});return{text:t}},{json:async p=>JSON.parse((await ai(p)).replace(/```json|```/g,"").trim().replace(/^[^{]*/,"").replace(/[^}]*$/,""))})}).catch(()=>{});
+function tip(){setLive(false);status("The microphone is blocked here. Tap the box below, then tap the little microphone on your keyboard and talk.");$("ta").focus()}
+
+// Speech out
+let keep=null,micWorked=false,sil=null;
+let vname="";try{vname=localStorage.getItem("lifestory:voice")||""}catch(e){}
+try{speechSynthesis.onvoiceschanged=fillVoices;fillVoices()}catch(e){}
+function pickVoice(vs){const en=vs.filter(v=>/^en/i.test(v.lang));if(vname){const m=vs.find(v=>v.name===vname);if(m)return m}let best=null,bs=-1;en.forEach(v=>{let s=0;const n=v.name;if(/premium|enhanced|natural|neural|siri|online/i.test(n))s+=5;if(/google (uk|australian)|karen|serena|moira|samantha|daniel|kate|catherine|libby|sonia|natasha/i.test(n))s+=3;if(/en[-_]AU/i.test(v.lang))s+=2;if(/en[-_]GB/i.test(v.lang))s+=1;if(s>bs){bs=s;best=v}});return best}
+function fillVoices(){const sel=$("voice");if(!sel||!window.speechSynthesis)return;const vs=speechSynthesis.getVoices().filter(v=>/^en/i.test(v.lang));if(!vs.length)return;const cur=pickVoice(vs);sel.textContent="";vs.forEach(v=>{const o=new Option(v.name+" ("+v.lang+")",v.name);if(cur&&v.name===cur.name)o.selected=true;sel.add(o)})}
+$("voice").onchange=e=>{vname=e.target.value;try{localStorage.setItem("lifestory:voice",vname)}catch(x){}speak("Hello, I’d love to hear about your childhood.")};
+let aiNote="";
+function newPrompt2(){
+ const ids=PHASES.map(p=>p.id+" ("+p.label+")").join(", ");
+ const hist=thread.map(t=>"Interviewer: "+t.q+"\nShe: "+t.a).join("\n");
+ const last=thread.length?thread[thread.length-1].a:"";
+ return `You are a warm, genuinely curious friend chatting with ${S.name||"a lovely woman"} (78) so her family can keep her life stories. Your job is to PROBE what she just told you, like a good interviewer, never to run down a list of questions.
+Topic area: ${pl(cur.phase)}.
+The conversation about this story so far:
+${hist}
+
+Her LATEST answer was: "${last}"
+
+Do this:
+1. Find the single most interesting concrete detail in her latest answer: a person, object, place, event, feeling, or something she hinted at but did not explain.
+2. React in one or two natural sentences that mention that detail in her own words, with real feeling (delight, sympathy, surprise).
+3. Ask ONE question that goes deeper into exactly that detail. It must contain at least one specific word or detail from her latest answer.
+
+Good examples:
+She says: "Dad had a green Holden and took us to the beach every Sunday." -> react: "Sunday beach trips in a green Holden, that sounds like heaven!" question: "Who sat where in that car, and what did you all sing or argue about on the way?"
+She says: "I was very nervous on my wedding day." -> react: "Nervous! Of course you were." question: "What was going through your head as you stood waiting to walk down the aisle?"
+Never ask anything generic such as "Tell me more", "What else do you remember?" or "How did that feel?" on its own. If a question could be asked without having heard her answer, rewrite it. If her answer was short, pick the one thing in it and ask about it vividly (what it looked, sounded or smelled like, what was said, what happened next).
+Stay on this story for about 3 to 4 rounds (this is round ${thread.length}). Then, or if she says she can't remember or is done, bridge to a fresh story in a fitting topic, still mentioning something she said, and set newTopic to true.
+Plain, kind words, easy to answer out loud, no lists.
+Reply with ONLY JSON: {"react":"...","question":"...","phase":"best topic id from: ${ids}","newTopic":false}
+Do not repeat these questions: ${JSON.stringify(S.asked.slice(-30))}`;
+}
+function hear(){micWorked=true;clearTimeout(sil);sil=setTimeout(()=>{if(listening&&$("ta").value.trim().length>20)$("save").click()},5000)}
+function speak(t){return new Promise(res=>{try{const ss=window.speechSynthesis;if(!ss||!voiceOn){status("This browser can’t speak aloud, so please read the question on screen.");return res()}
+ ss.cancel();try{ss.resume()}catch(e){}
+ const u=new SpeechSynthesisUtterance(t);keep=u;u.rate=.95;u.volume=1;const vs=ss.getVoices();u.voice=pickVoice(vs);u.lang=u.voice?u.voice.lang:"en-AU";
+ let started=false;u.onstart=()=>{started=true;status("🔊 Speaking…")};
+ u.onend=()=>{if($("status").textContent==="🔊 Speaking…")status("");res()};
+ u.onerror=e=>{if(e.error==="canceled"||e.error==="interrupted")return res();status("I couldn’t speak out loud here. Please read the question, then tap the microphone key on your keyboard to answer.");res()};
+ setTimeout(()=>{if(!started&&!ss.speaking){status("No sound? Check the phone’s volume and silent switch, then tap Hear again.");res()}},2500);
+ setTimeout(()=>ss.speak(u),60)}catch(e){res()}})}
+
+// Speech in
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+function status(t){$("status").textContent=t}
+function startRec(){
+ try{window.speechSynthesis&&speechSynthesis.cancel()}catch(e){}
+ if(dict){base=$("ta").value;rec={stop:()=>dict.stop()};setLive(true);dict.start().catch(()=>tip());return}
+ if(!SR){tip();return}
+ rec=new SR();rec.lang="en-AU";rec.continuous=true;rec.interimResults=true;base=$("ta").value;
+ rec.onresult=e=>{hear();let f="",i2="";for(let i=0;i<e.results.length;i++){const r=e.results[i];if(r.isFinal)f+=r[0].transcript;else i2+=r[0].transcript}$("ta").value=(base+" "+f+i2).trim()};
+ rec.onend=()=>{if(listening){base=$("ta").value;try{rec.start()}catch(e){setLive(false)}}};
+ rec.onerror=e=>{if(e.error==="not-allowed"||e.error==="service-not-allowed"){tip()}};
+ try{rec.start();setLive(true)}catch(e){tip()}
+}
+function setLive(on){listening=on;$("mic").classList.toggle("live",on);$("mic").textContent=on?"I’m finished":"Tap to talk";status(on?"Listening… take your time.":"")}
+$("mic").onclick=()=>{if(listening){setLive(false);try{rec.stop()}catch(e){}status("Check your words, then tap Save.")}else startRec()};
+
+// Questions
+function bankQ(phase){const p=PHASES.find(x=>x.id===phase);return p.qs.find(q=>!S.asked.includes(q))}
+function setQ(phase,q,react){cur={phase,q};if(!S.asked.includes(q))S.asked.push(q);persist();$("q").textContent=q;$("react").textContent=react||"";chipsRender();speak((react?react+" ":"")+q).then(()=>{if(micWorked&&!listening&&!busy)startRec()})}
+let thread=[];const FU=["What else do you remember about that?","How did that make you feel at the time?","Who else was there, and what were they like?"];
+function newPrompt(){
+ const ids=PHASES.map(p=>p.id+" ("+p.label+")").join(", ");
+ const hist=thread.map(t=>"Interviewer: "+t.q+"\nShe: "+t.a).join("\n");
+ return "You are a warm, genuinely curious friend interviewing "+(S.name||"a lovely woman")+" (aged 78) so her family can keep her life stories. This must feel like a real conversation, never a questionnaire.\nTopic area: "+pl(cur.phase)+".\nThe conversation about this story so far:\n"+hist+"\n\nFollow-up rounds so far on this story: "+thread.length+".\nRules:\n- First, react the way a good friend would, in one or two short sentences, picking up something specific she said (a name, place, object, feeling or funny detail). Show delight, sympathy or surprise as fits. Never just say thank you.\n- Then ask ONE short question that digs into a specific detail she mentioned (what it looked like, who was there, how she felt, what happened next). Prefer follow-ups for at least the first 3 rounds.\n- Only after 3 or 4 follow-ups, or if she says she can’t remember or has nothing more to say, gently bridge to a fresh story in a fitting topic and set newTopic to true.\n- Easy to answer out loud, plain kind words, no lists.\nReply with ONLY JSON: {\"react\":\"...\",\"question\":\"...\",\"phase\":\"best topic id from: "+ids+"\",\"newTopic\":false}\nDo not repeat these questions: "+JSON.stringify(S.asked.slice(-30));
+}
+async function nextQ(phase,prev){
+ if(!prev)thread=[];
+ busy=true;$("save").disabled=$("skip").disabled=true;status("Thinking…");
+ let react="",q="",ph=phase;
+ if(sample&&prev){
+  try{
+   const ids=PHASES.map(p=>p.id+" ("+p.label+")").join(", ");
+   const prompt="You are a warm, curious interviewer helping "+(S.name||"a lovely woman")+", aged 78, record her life story for her family. Current topic: "+pl(phase)+".\nShe was just asked: \""+prev.q+"\"\nShe answered: \""+prev.a+"\"\nReply with ONLY JSON: {\"react\":\"one warm sentence reacting to something specific she said, max 25 words\",\"question\":\"one new question, short and easy to answer out loud, asking for a vivid detail such as a person, place, feeling or funny moment. A gentle follow-up or a fresh question in this topic.\",\"phase\":\"the best fitting topic id from: "+ids+"\"}\nPlain, kind language. Do not repeat any of these questions: "+JSON.stringify(S.asked.slice(-40));
+   const j=await sample.json(newPrompt2(),{cache:false,modelTier:"default"});
+   if(j&&j.question){react=String(j.react||"");q=String(j.question);$("sub").textContent="";if(PHASES.some(p=>p.id===j.phase))ph=j.phase;if(j.newTopic)thread=[]}
+  }catch(e){if(e&&e.code==="not_granted")sample=null;aiNote=e&&e.code?e.code:"reply not understood"}
+ }
+ if(!q&&prev){$("sub").textContent="⚠ Claude isn’t connected right now ("+(aiNote||(sample?"no reply":"not available or not allowed"))+"), so these are simple questions."}
+ if(!q){q=bankQ(phase);if(!q){const o=PHASES.find(p=>bankQ(p.id));if(o){ph=o.id;q=bankQ(ph)}else{q="Is there a story you haven’t told yet that you’d love to share?"}}react=prev?"Thank you for sharing that.":""}
+ busy=false;$("save").disabled=$("skip").disabled=false;status("");setQ(ph,q,react);
+}
+function chipsRender(){const c=$("chips");c.textContent="";PHASES.forEach(p=>{const b=document.createElement("button");b.className="chip"+(p.id===cur.phase?" on":"");b.textContent=p.label;b.onclick=()=>{if(busy)return;nextQ(p.id,null)};c.appendChild(b)})}
+$("again").onclick=()=>speak(cur.q);
+$("skip").onclick=()=>{if(!busy)nextQ(cur.phase,null)};
+$("save").onclick=()=>{
+ if(busy)return;if(listening){setLive(false);try{rec.stop()}catch(e){}}
+ const a=$("ta").value.trim();if(!a){status("Tell me a little first, then tap Save.");return}
+ const e={id:Date.now().toString(36),ts:Date.now(),phase:cur.phase,q:cur.q,a};S.entries.push(e);thread.push({q:cur.q,a});persist();$("ta").value="";nextQ(cur.phase,e);
+};
+
+// Tabs
+function tab(n){["talk","stories","look"].forEach(k=>{$("v-"+k).classList.toggle("hide",k!==n);$("t-"+k).setAttribute("aria-selected",k===n)});if(n==="stories")renderStories();if(n==="look")renderScope();if(n!=="talk"){try{speechSynthesis.cancel()}catch(e){}if(listening){setLive(false);try{rec.stop()}catch(e){}}}}
+["talk","stories","look"].forEach(k=>$("t-"+k).onclick=()=>tab(k));
+
+// Stories
+function renderStories(){
+ const box=$("stories");box.textContent="";
+ if(!S.entries.length){const p=document.createElement("p");p.className="card";p.textContent="Your saved stories will appear here.";box.appendChild(p);return}
+ PHASES.forEach(p=>{const es=S.entries.filter(e=>e.phase===p.id);if(!es.length)return;
+  const h=document.createElement("h2");h.textContent=p.label;h.style.fontSize="22px";box.appendChild(h);
+  es.forEach(e=>{const d=document.createElement("div");d.className="card entry";
+   const q=document.createElement("strong");q.textContent=e.q;
+   const a=document.createElement("div");a.className="a";a.textContent=e.a;
+   const m=document.createElement("div");m.className="meta";m.textContent=new Date(e.ts).toLocaleDateString();
+   const x=document.createElement("button");x.className="btn small";x.textContent="Delete";let armed=false;
+   x.onclick=()=>{if(!armed){armed=true;x.textContent="Tap again to delete";return}S.entries=S.entries.filter(z=>z.id!==e.id);persist();renderStories()};
+   d.append(q,a,m,x);box.appendChild(d)})});
+}
+
+$("shareall").onclick=async()=>{const t=PHASES.map(p=>{const es=S.entries.filter(e=>e.phase===p.id);return es.length?p.label.toUpperCase()+"\n\n"+es.map(e=>e.q+"\n"+e.a).join("\n\n"):""}).filter(Boolean).join("\n\n\n");if(!t){status("Save a story first.");return}try{if(navigator.share)await navigator.share({title:"My Life Story",text:t});else{await navigator.clipboard.writeText(t);$("shareall").textContent="Copied! Paste it into an email"}}catch(e){}};
+// Look back
+function renderScope(){const s=$("scope"),v=s.value;s.textContent="";const o=new Option("All my stories","all");s.add(o);PHASES.forEach(p=>{if(S.entries.some(e=>e.phase===p.id))s.add(new Option(p.label,p.id))});if(v)s.value=v}
+function corpus(){const sc=$("scope").value;return S.entries.filter(e=>sc==="all"||e.phase===sc).map(e=>"["+pl(e.phase)+"] Q: "+e.q+"\nA: "+e.a).join("\n\n").slice(0,40000)}
+let lastOut="";
+async function think(instr){
+ const oc=$("outcard"),out=$("out");oc.classList.remove("hide");
+ if(!S.entries.length){out.textContent="Save a few stories first, then come back here.";return}
+ if(!sample){out.textContent="This part needs Claude, and it isn’t available in this browser right now.";return}
+ out.textContent="Reading your stories…";
+ try{const r=await sample("These are life-story interview answers from "+(S.name||"my mother")+". Use only what is in them; never invent facts.\n\n"+corpus()+"\n\n---\n"+instr+"\nWrite in plain, warm prose. No markdown symbols.",{cache:false,modelTier:"default",onText:({text})=>{out.textContent=text}});lastOut=r.text;out.textContent=r.text}
+ catch(e){out.textContent="Sorry, I couldn’t do that just now. Please try again in a moment."}
+}
+document.querySelectorAll(".look").forEach(b=>b.onclick=()=>think(b.dataset.p));
+$("askgo").onclick=()=>{const q=$("ask").value.trim();if(q)think("Answer this question about the stories above, and say if the stories don’t cover it: "+q)};
+$("share").onclick=async()=>{const t=$("out").textContent;try{if(navigator.share){await navigator.share({title:"My Life Story",text:t})}else{await navigator.clipboard.writeText(t);$("share").textContent="Copied!"}}catch(e){}};
+
+// Start
+function start(){
+ $("welcome").classList.add("hide");$("app").classList.remove("hide");
+ $("sub").textContent=S.name?"Welcome, "+S.name+". Tell your stories out loud.":"Tell your stories out loud.";
+ chipsRender();
+ const last=S.entries[S.entries.length-1];
+ nextQ(last?last.phase:"early",null);
+}
+if(S.name){$("app").classList.remove("hide");$("sub").textContent="Welcome back, "+S.name+".";chipsRender();$("q").textContent="Tap “Another question” when you’re ready.";$("react").textContent="";}else{$("welcome").classList.remove("hide")}
+$("begin").onclick=()=>{S.name=$("nm").value.trim();persist();start()};
+</script>
+</body>
+</html>
