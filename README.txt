@@ -1,6 +1,6 @@
 MY LIFE STORY - setup (about 10 minutes)
 
-WHAT YOU GET
+WHAT YOU GET 
 A website your mum opens on her phone. It speaks questions aloud, listens, writes down her stories, and saves them on her phone.
 
 STEP 1 - Put it online (free)
