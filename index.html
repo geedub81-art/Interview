@@ -121,7 +121,7 @@ const pl=id=>(PHASES.find(p=>p.id===id)||PHASES[0]).label;
 
 // Claude (optional): used for warm follow-up questions and summaries
 let dict=null;
-async function ai(prompt){const r=await fetch("/api/chat",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({prompt})});if(!r.ok)throw new Error("ai");return(await r.json()).text}
+async function ai(prompt){const r=await fetch("/api/chat",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({prompt})});if(!r.ok){let m="http "+r.status;try{m=(await r.json()).error||m}catch(x){}const e=new Error(m);e.code=m;throw e}return(await r.json()).text}
 fetch("/api/chat").then(r=>r.json()).then(j=>{if(j&&j.ok)sample=Object.assign(async(p,o)=>{const t=await ai(p);if(o&&o.onText)o.onText({text:t});return{text:t}},{json:async p=>JSON.parse((await ai(p)).replace(/```json|```/g,"").trim().replace(/^[^{]*/,"").replace(/[^}]*$/,""))})}).catch(()=>{});
 function tip(){setLive(false);status("The microphone is blocked here. Tap the box below, then tap the little microphone on your keyboard and talk.");$("ta").focus()}
 
@@ -203,11 +203,11 @@ async function nextQ(phase,prev){
    const ids=PHASES.map(p=>p.id+" ("+p.label+")").join(", ");
    const prompt="You are a warm, curious interviewer helping "+(S.name||"a lovely woman")+", aged 78, record her life story for her family. Current topic: "+pl(phase)+".\nShe was just asked: \""+prev.q+"\"\nShe answered: \""+prev.a+"\"\nReply with ONLY JSON: {\"react\":\"one warm sentence reacting to something specific she said, max 25 words\",\"question\":\"one new question, short and easy to answer out loud, asking for a vivid detail such as a person, place, feeling or funny moment. A gentle follow-up or a fresh question in this topic.\",\"phase\":\"the best fitting topic id from: "+ids+"\"}\nPlain, kind language. Do not repeat any of these questions: "+JSON.stringify(S.asked.slice(-40));
    const j=await sample.json(newPrompt2(),{cache:false,modelTier:"default"});
-   if(j&&j.question){react=String(j.react||"");q=String(j.question);$("sub").textContent="";if(PHASES.some(p=>p.id===j.phase))ph=j.phase;if(j.newTopic)thread=[]}
+   if(j&&j.question){react=String(j.react||"");q=String(j.question);$("sub").style.cssText="";$("sub").textContent="";if(PHASES.some(p=>p.id===j.phase))ph=j.phase;if(j.newTopic)thread=[]}
   }catch(e){if(e&&e.code==="not_granted")sample=null;aiNote=e&&e.code?e.code:"reply not understood"}
  }
- if(!q&&prev){$("sub").textContent="⚠ Claude isn’t connected right now ("+(aiNote||(sample?"no reply":"not available or not allowed"))+"), so these are simple questions."}
- if(!q){q=bankQ(phase);if(!q){const o=PHASES.find(p=>bankQ(p.id));if(o){ph=o.id;q=bankQ(ph)}else{q="Is there a story you haven’t told yet that you’d love to share?"}}react=prev?"Thank you for sharing that.":""}
+ if(!q&&prev){$("sub").style.cssText="color:#b3261e;font-weight:bold";$("sub").textContent="⚠ Claude isn’t connected right now ("+(aiNote||(sample?"no reply":"the helper isn\u2019t responding or has no key: open your-site-address/api/chat to check"))+"), so these are simple questions."}
+ if(!q){q=bankQ(phase);if(!q){const o=PHASES.find(p=>bankQ(p.id));if(o){ph=o.id;q=bankQ(ph)}else{q="Is there a story you haven’t told yet that you’d love to share?"}}react=""}
  busy=false;$("save").disabled=$("skip").disabled=$("mic").disabled=false;status("");setQ(ph,q,react);
 }
 function chipsRender(){const c=$("chips");c.textContent="";PHASES.forEach(p=>{const b=document.createElement("button");b.className="chip"+(p.id===cur.phase?" on":"");b.textContent=p.label;b.onclick=()=>{if(busy)return;nextQ(p.id,null)};c.appendChild(b)})}
