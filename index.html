@@ -30,7 +30,7 @@ nav button[aria-selected=true]{background:var(--acc);color:var(--onacc);border-c
 .row{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
 .btn{font:inherit;font-size:18px;padding:12px 18px;border-radius:14px;border:2px solid var(--acc);background:transparent;color:var(--acc2);flex:1 1 auto}
 .btn.pri{background:var(--acc);color:var(--onacc)}
-.btn:disabled{opacity:.5}
+.btn:disabled,.mic:disabled{opacity:.5}
 .mic{display:block;margin:6px auto 4px;width:150px;height:150px;border-radius:50%;border:0;background:var(--acc);color:var(--onacc);font:inherit;font-size:19px;font-weight:bold;box-shadow:0 6px 18px rgba(0,0,0,.22)}
 .mic.live{animation:pulse 1.4s infinite;background:#b3261e;color:#fff}
 @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(179,38,30,.5)}100%{box-shadow:0 0 0 28px rgba(179,38,30,0)}}
@@ -67,13 +67,13 @@ textarea{min-height:130px}
 <div class="card">
 <p class="react" id="react"></p>
 <p class="q" id="q">…</p>
-<div class="row"><button class="btn" id="again">🔊 Hear again</button><button class="btn" id="skip">Another question</button></div>
+<div class="row"><button class="btn" id="again">🔊 Hear again</button><button id="skip" class="hide" aria-hidden="true"></button></div>
 </div>
 <button class="mic" id="mic">Tap to talk</button>
 <div class="status" id="status"></div>
 <details class="status" style="margin-top:-4px"><summary>Change the speaking voice</summary><select id="voice" aria-label="Voice"></select></details>
-<textarea id="ta" placeholder="Your words will appear here. You can also type, or fix anything that looks wrong."></textarea>
-<div class="row"><button class="btn pri" id="save">Save &amp; next question</button></div>
+<textarea id="ta" placeholder="Your words will appear here as you talk."></textarea>
+<button id="save" class="hide" aria-hidden="true"></button>
 </section>
 
 <section id="v-stories" class="hide"><div class="row" style="margin-bottom:14px"><button class="btn pri" id="shareall">Send all my stories to family</button></div><div id="stories"></div></section>
@@ -182,7 +182,8 @@ function startRec(){
  try{rec.start();setLive(true)}catch(e){tip()}
 }
 function setLive(on){listening=on;$("mic").classList.toggle("live",on);$("mic").textContent=on?"I’m finished":"Tap to talk";status(on?"Listening… take your time.":"")}
-$("mic").onclick=()=>{if(listening){setLive(false);try{rec.stop()}catch(e){}status("Check your words, then tap Save.")}else startRec()};
+$("mic").onclick=()=>{if(busy)return;if(listening){setLive(false);try{rec.stop()}catch(e){}status("Thinking…");setTimeout(()=>$("save").click(),900)}else if($("ta").value.trim()){$("save").click()}else startRec()};
+$("ta").addEventListener("input",()=>{if(!listening)$("mic").textContent=$("ta").value.trim()?"I’m finished":"Tap to talk"});
 
 // Questions
 function bankQ(phase){const p=PHASES.find(x=>x.id===phase);return p.qs.find(q=>!S.asked.includes(q))}
@@ -195,7 +196,7 @@ function newPrompt(){
 }
 async function nextQ(phase,prev){
  if(!prev)thread=[];
- busy=true;$("save").disabled=$("skip").disabled=true;status("Thinking…");
+ busy=true;$("save").disabled=$("skip").disabled=$("mic").disabled=true;status("Thinking…");
  let react="",q="",ph=phase;
  if(sample&&prev){
   try{
@@ -207,14 +208,14 @@ async function nextQ(phase,prev){
  }
  if(!q&&prev){$("sub").textContent="⚠ Claude isn’t connected right now ("+(aiNote||(sample?"no reply":"not available or not allowed"))+"), so these are simple questions."}
  if(!q){q=bankQ(phase);if(!q){const o=PHASES.find(p=>bankQ(p.id));if(o){ph=o.id;q=bankQ(ph)}else{q="Is there a story you haven’t told yet that you’d love to share?"}}react=prev?"Thank you for sharing that.":""}
- busy=false;$("save").disabled=$("skip").disabled=false;status("");setQ(ph,q,react);
+ busy=false;$("save").disabled=$("skip").disabled=$("mic").disabled=false;status("");setQ(ph,q,react);
 }
 function chipsRender(){const c=$("chips");c.textContent="";PHASES.forEach(p=>{const b=document.createElement("button");b.className="chip"+(p.id===cur.phase?" on":"");b.textContent=p.label;b.onclick=()=>{if(busy)return;nextQ(p.id,null)};c.appendChild(b)})}
 $("again").onclick=()=>speak(cur.q);
 $("skip").onclick=()=>{if(!busy)nextQ(cur.phase,null)};
 $("save").onclick=()=>{
  if(busy)return;if(listening){setLive(false);try{rec.stop()}catch(e){}}
- const a=$("ta").value.trim();if(!a){status("Tell me a little first, then tap Save.");return}
+ const a=$("ta").value.trim();if(!a){status("I didn’t catch anything. Tap the button and try again.");return}
  const e={id:Date.now().toString(36),ts:Date.now(),phase:cur.phase,q:cur.q,a};S.entries.push(e);thread.push({q:cur.q,a});persist();$("ta").value="";nextQ(cur.phase,e);
 };
 
